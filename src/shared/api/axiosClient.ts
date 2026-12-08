@@ -22,7 +22,7 @@ axiosClient.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
     
-    if (DEBUG_API) {
+    if (DEBUG_API && !config.url?.startsWith('/api/Auth/app-switch')) {
       console.log(`[API Request] ${config.method?.toUpperCase()} ${config.url}`, {
         data: config.data,
         params: config.params,
@@ -32,7 +32,7 @@ axiosClient.interceptors.request.use(
     return config;
   },
   (error: AxiosError) => {
-    if (DEBUG_API) {
+    if (DEBUG_API && !error.config?.url?.startsWith('/api/Auth/app-switch')) {
       console.error('[API Request Error]', error);
     }
     return Promise.reject(error);
@@ -44,7 +44,7 @@ axiosClient.interceptors.request.use(
 // ============================================
 axiosClient.interceptors.response.use(
   (response: AxiosResponse) => {
-    if (DEBUG_API) {
+    if (DEBUG_API && !response.config.url?.startsWith('/api/Auth/app-switch')) {
       console.log(`[API Response] ${response.config.method?.toUpperCase()} ${response.config.url}`, {
         status: response.status,
         data: response.data,
@@ -53,7 +53,7 @@ axiosClient.interceptors.response.use(
     return response;
   },
   (error: AxiosError) => {
-    if (DEBUG_API) {
+    if (DEBUG_API && !error.config?.url?.startsWith('/api/Auth/app-switch')) {
       console.error(`[API Error] ${error.config?.method?.toUpperCase()} ${error.config?.url}`, {
         status: error.response?.status,
         data: error.response?.data,
@@ -77,6 +77,8 @@ export default axiosClient;
 // ============================================
 export const extractErrorMessage = (error: unknown): string => {
   if (axios.isAxiosError(error)) {
+    const detail: unknown = error.response?.data?.detail;
+    if (typeof detail === 'string' && detail) return detail;
     const status = error.response?.status;
     if (status === 403) {
       return 'No tienes permisos para realizar esta acción.';

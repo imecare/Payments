@@ -8,6 +8,7 @@ import {
   FiUserCheck, FiSettings, FiLogOut, FiMenu, FiX, FiCreditCard, FiShoppingBag, FiBookmark
 } from 'react-icons/fi';
 import JumperLogo from '../components/JumperLogo';
+import AppSwitchLink from '../auth/AppSwitchLink';
 
 interface NavItemProps {
   to: string;
@@ -127,6 +128,7 @@ export default function SidebarLayout() {
         </Nav>
 
         {/* Footer */}
+        {isSuperAdmin && <AppSwitchLink />}
         <div className="p-3 border-top border-secondary">
           <div className="mb-3 px-2">
             <div className="small text-white fw-semibold">{user?.displayName || user?.email || 'Usuario'}</div>

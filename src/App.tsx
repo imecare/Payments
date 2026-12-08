@@ -5,6 +5,7 @@ import { AuthProvider } from './auth/AuthContext';
 import PrivateRoute from './auth/PrivateRoute';
 import RoleRoute from './auth/RoleRoute';
 import LoginPage from './auth/LoginPage';
+import AppSwitchPage from './auth/AppSwitchPage';
 import SidebarLayout from './layout/SidebarLayout';
 import ErrorBoundary from './components/ErrorBoundary';
 import LoadingSpinner from './components/LoadingSpinner';
@@ -47,6 +48,7 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<Navigate to="/login" replace />} />
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/auth/switch" element={<AppSwitchPage />} />
                 <Route path="/consulta" element={<ConsultaPage />} />
                 <Route
                   element={

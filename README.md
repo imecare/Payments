@@ -1,5 +1,30 @@
 # React + TypeScript + Vite
 
+## Acceso a la administracion del catalogo
+
+El administrador ve **Ir a mi catalogo** cuando su empresa tiene activos Payments
+y Catalogs y la suscripcion permite operar. El regreso a Payments aparece solo
+en la administracion del catalogo, nunca en la tienda publica.
+
+Publicar ambos frontends junto con el backend. Este genera un codigo aleatorio
+de un solo uso, valido durante 60 segundos, guardado como hash en `AspNetUserTokens`
+(sin migracion). El destino lo canjea y recibe una sesion de la misma identidad
+y empresa, sin prolongar la expiracion de la sesion original. No se envia el JWT
+en la URL; el codigo viaja en el fragmento y se retira al entrar.
+
+Configuracion opcional del **backend**:
+
+- `AppSwitch__PaymentsUrl`: `https://payments.bcloud.com.mx`.
+- `AppSwitch__CatalogsUrl`: `https://catalogos.bcloud.com.mx`.
+
+En Development los valores predeterminados son `http://localhost:5173` y
+`http://localhost:5175`. Si Payments usa otro puerto, configurar su URL real.
+Los destinos son configuracion del servidor, no parametros enviados por el cliente.
+Se exige HTTPS salvo en localhost. Un dominio distinto tambien debe estar permitido
+en CORS y servir las rutas SPA `/auth/switch` y `/admin/auth/switch`, respectivamente.
+El canje vuelve a comprobar usuario activo, rol administrador, empresa, ambos modulos,
+suscripcion y cambios de contrasena. Un fallo muestra un mensaje y no abre una sesion.
+
 ## Payments: contado y reporte de deudas
 
 En **Ventas** del administrador y **Mis Ventas** del comisionista, las comisiones
