@@ -15,7 +15,7 @@ en la URL; el codigo viaja en el fragmento y se retira al entrar.
 Configuracion opcional del **backend**:
 
 - `AppSwitch__PaymentsUrl`: `https://payments.bcloud.com.mx`.
-- `AppSwitch__CatalogsUrl`: `https://catalogos.bcloud.com.mx`.
+- `AppSwitch__CatalogsUrl`: `https://catalog.bcloud.com.mx`.
 
 En Development los valores predeterminados son `http://localhost:5173` y
 `http://localhost:5175`. Si Payments usa otro puerto, configurar su URL real.
