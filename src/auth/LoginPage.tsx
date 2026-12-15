@@ -111,19 +111,23 @@ export default function LoginPage() {
   };
 
   return (
-    <Container className="mt-5">
+    <main className="min-vh-100 d-flex align-items-center justify-content-center py-5" style={{ backgroundColor: '#f1f5f9' }}>
+      <Container>
       <Row className="justify-content-center">
         <Col md={4}>
           <div className="text-center mb-4">
             <img
-              src="/logo_businesscloud_payments.png"
-              alt="BusinessCloud Payments - Ventas y Abonos"
+              src="/logo_businesscloud.png"
+              alt="BusinessCloud"
               className="w-100 h-auto"
-              style={{ maxWidth: '360px', margin: '0 auto' }}
+              style={{ maxWidth: '280px', margin: '0 auto' }}
             />
+            <h1 className="h4 fw-bold text-dark mb-1">BusinessCloud Payments</h1>
+            <p className="small text-secondary mb-0">Ventas y abonos</p>
           </div>
-          <h3 className="text-center mb-3">Iniciar sesión</h3>
-          <Form onSubmit={handleSubmit}>
+          <div className="bg-white rounded-4 shadow p-4">
+          <h2 className="h5 text-center mb-4">Iniciar sesión</h2>
+          <Form onSubmit={handleSubmit} className="mb-0">
             <Form.Group className="mb-3">
               <Form.Label>Email</Form.Label>
               <Form.Control
@@ -171,6 +175,7 @@ export default function LoginPage() {
             </Button>
             <MobileInstallPrompt floating={false} />
           </Form>
+          </div>
           <div className="text-center mt-3">
             <small className="text-muted">¿Eres cliente?</small>{' '}
             <Link to="/consulta">Consultar historial sin login</Link>
@@ -194,6 +199,7 @@ export default function LoginPage() {
           )}
         </Col>
       </Row>
-    </Container>
+      </Container>
+    </main>
   );
 }
