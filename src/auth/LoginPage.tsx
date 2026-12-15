@@ -5,7 +5,6 @@ import axiosClient from '../shared/api/axiosClient';
 import { Form, Button, Container, Row, Col, Alert, Spinner } from 'react-bootstrap';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { FiRefreshCw } from 'react-icons/fi';
-import JumperLogo from '../components/JumperLogo';
 import MobileInstallPrompt from '../components/MobileInstallPrompt';
 
 
@@ -116,7 +115,12 @@ export default function LoginPage() {
       <Row className="justify-content-center">
         <Col md={4}>
           <div className="text-center mb-4">
-            <JumperLogo className="w-100 h-auto" style={{ maxWidth: '280px', margin: '0 auto' }} />
+            <img
+              src="/logo_businesscloud_payments.png"
+              alt="BusinessCloud Payments - Ventas y Abonos"
+              className="w-100 h-auto"
+              style={{ maxWidth: '360px', margin: '0 auto' }}
+            />
           </div>
           <h3 className="text-center mb-3">Iniciar sesión</h3>
           <Form onSubmit={handleSubmit}>
