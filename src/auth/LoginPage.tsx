@@ -24,6 +24,7 @@ export default function LoginPage() {
     firstName?: string;
     lastName?: string;
     email?: string;
+    mustChangePassword?: boolean;
   };
 
   const getLandingPath = (response: LoginResponse): string => {
@@ -73,7 +74,7 @@ export default function LoginPage() {
         lastName: data.lastName,
         email: data.email,
       });
-      navigate(getLandingPath(data));
+      navigate(data.mustChangePassword ? '/change-password' : getLandingPath(data));
     } catch (e: unknown) {
       console.error('[Login error]', e);
 

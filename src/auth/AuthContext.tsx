@@ -8,6 +8,7 @@ interface AuthUser {
   token: string;
   role: AppRole;
   sellerId: number | null;
+  mustChangePassword: boolean;
   userId?: string;
   email?: string;
   firstName?: string;
@@ -59,6 +60,15 @@ function readNumberClaim(payload: Record<string, unknown>, keys: string[]): numb
   return null;
 }
 
+function readBooleanClaim(payload: Record<string, unknown>, keys: string[]): boolean {
+  for (const key of keys) {
+    const value = payload[key];
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'string') return value.toLowerCase() === 'true';
+  }
+  return false;
+}
+
 function normalizeRole(rawRole?: string): AppRole {
   const value = (rawRole ?? '').toLowerCase().trim();
   if (value === 'superadmin' || value === 'super_admin' || value === 'admin') return 'super_admin';
@@ -103,6 +113,7 @@ function buildUserFromToken(
     token,
     role,
     sellerId: readNumberClaim(payload, ['sellerId', 'SellerId', 'seller_id', 'subSellerId']),
+    mustChangePassword: readBooleanClaim(payload, ['must_change_password', 'mustChangePassword', 'MustChangePassword']),
     userId: readStringClaim(payload, ['sub', 'id', 'userId', 'UserId', 'user_id', 'nameid', 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier']),
     email: readStringClaim(payload, ['email', 'unique_name']) ?? seed?.email,
     firstName,
