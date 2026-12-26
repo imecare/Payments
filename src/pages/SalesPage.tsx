@@ -300,6 +300,7 @@ export default function SalesPage() {
   const selectedSale = sales.find((sale) => sale.id === selectedSaleId) ?? null;
   const [saleToDelete, setSaleToDelete] = useState<Sale | null>(null);
   const [formData, setFormData] = useState<CreateSaleDTO>(() => emptySale());
+  const [commissionPercent, setCommissionPercent] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'paid'>('all');
   const [filterSellerId, setFilterSellerId] = useState<number>(0);
@@ -385,12 +386,14 @@ export default function SalesPage() {
   const handleOpenModal = useCallback(() => {
     setEditingId(null);
     setFormData(emptySale());
+    setCommissionPercent('');
     setFormErrors({});
     setShowModal(true);
   }, []);
 
   const handleOpenEditModal = useCallback((sale: Sale) => {
     setEditingId(sale.id);
+    setCommissionPercent('');
     setFormData({
       customerId: sale.customerId,
       sellerId: sale.sellerId ?? undefined,
@@ -415,6 +418,7 @@ export default function SalesPage() {
     setShowModal(false);
     setEditingId(null);
     setFormData(emptySale());
+    setCommissionPercent('');
     setFormErrors({});
   }, []);
 
@@ -496,6 +500,7 @@ export default function SalesPage() {
       setShowModal(false);
       setEditingId(null);
       setFormData(emptySale());
+      setCommissionPercent('');
       setFormErrors({});
       
       // Mostrar modal de éxito
@@ -1020,7 +1025,7 @@ export default function SalesPage() {
               </Form.Group>
             )}
             <Row>
-              <Col md={4}>
+              <Col md={editingId ? 4 : 3}>
                 <Form.Group className="mb-3">
                   <Form.Label>Monto Total *</Form.Label>
                   <InputGroup>
@@ -1030,7 +1035,16 @@ export default function SalesPage() {
                       min={0}
                       step={0.01}
                       value={formData.totalAmount || ''}
-                      onChange={(e) => setFormData({ ...formData, totalAmount: Number(e.target.value) })}
+                      onChange={(e) => {
+                        const totalAmount = Number(e.target.value);
+                        setFormData({
+                          ...formData,
+                          totalAmount,
+                          ...(commissionPercent !== '' && {
+                            commissionAmount: Number((totalAmount * Number(commissionPercent) / 100).toFixed(2)),
+                          }),
+                        });
+                      }}
                       isInvalid={!!formErrors.totalAmount}
                       placeholder="0.00"
                       disabled={!!editingId && formData.isCashSale}
@@ -1041,7 +1055,7 @@ export default function SalesPage() {
                   </InputGroup>
                 </Form.Group>
               </Col>
-              <Col md={4}>
+              <Col md={editingId ? 4 : 3}>
                 <Form.Group className="mb-3">
                   <Form.Label>Costo (tu precio)</Form.Label>
                   <InputGroup>
@@ -1061,7 +1075,36 @@ export default function SalesPage() {
                   </InputGroup>
                 </Form.Group>
               </Col>
-              <Col md={4}>
+              {!editingId && (
+                <Col md={3}>
+                  <Form.Group className="mb-3" controlId="commission-percent">
+                    <Form.Label>Porcentaje de comisión</Form.Label>
+                    <InputGroup>
+                      <Form.Control
+                        type="number"
+                        min={0}
+                        max={100}
+                        step="any"
+                        value={commissionPercent}
+                        onChange={(e) => {
+                          const percent = e.target.value;
+                          setCommissionPercent(percent);
+                          if (percent !== '') {
+                            setFormData({
+                              ...formData,
+                              commissionAmount: Number((formData.totalAmount * Number(percent) / 100).toFixed(2)),
+                            });
+                          }
+                        }}
+                        placeholder="Opcional"
+                      />
+                      <InputGroup.Text>%</InputGroup.Text>
+                    </InputGroup>
+                    <Form.Text>Se calcula sobre el monto total; puedes editar la comisión.</Form.Text>
+                  </Form.Group>
+                </Col>
+              )}
+              <Col md={editingId ? 4 : 3}>
                 <Form.Group className="mb-3">
                   <Form.Label>Comisión Vendedor</Form.Label>
                   <InputGroup>
