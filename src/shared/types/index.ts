@@ -32,6 +32,7 @@ export interface Customer {
   rfc: string;
   phone: string;
   sellerId: number | null;
+  sellerName?: string | null;
   seller?: Seller;
 }
 

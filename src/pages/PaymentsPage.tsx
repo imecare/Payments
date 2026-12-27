@@ -19,6 +19,7 @@ import { useCreatePayment } from '../features/payments/hooks/usePayments';
 import type { Sale } from '../shared/types';
 import type { CreatePaymentDTO, PaymentMethod } from '../features/payments/api/paymentsApi';
 import { useCustomers } from '../features/customers/hooks/useCustomers';
+import { formatCustomerLabel } from '../features/customers/formatCustomerLabel';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorAlert from '../components/ErrorAlert';
 import PaymentHistory from '../features/payments/components/PaymentHistory';
@@ -279,7 +280,10 @@ export default function PaymentsPage() {
                   <PendingSaleCard
                     key={sale.id}
                     sale={sale}
-                    customerName={getCustomerName(sale.customerId)}
+                    customerName={formatCustomerLabel(
+                      getCustomerName(sale.customerId),
+                      customers.find(c => c.id === sale.customerId)?.sellerName,
+                    )}
                     onSelect={() => handleSelectSale(sale)}
                     isSelected={selectedSaleId === sale.id}
                   />

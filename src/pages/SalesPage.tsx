@@ -12,6 +12,7 @@ import SearchableSelect, { type SelectOption } from '../components/SearchableSel
 import { useSales, useCreateSale, useUpdateSale, useDeleteSale, useMarkCommissionPaid } from '../features/sales/hooks/useSales';
 import { usePaymentsBySale, calculateSaleBalance } from '../features/payments/hooks/usePayments';
 import { useCustomers } from '../features/customers/hooks/useCustomers';
+import { formatCustomerLabel } from '../features/customers/formatCustomerLabel';
 import { useSellers } from '../features/sellers/hooks/useSellers';
 import type { Sale, CreateSaleDTO, Payment } from '../shared/types';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -924,7 +925,7 @@ export default function SalesPage() {
                         ? [{ value: formData.customerId, label: getCustomerName(formData.customerId) }] : []),
                       ...customers.map((c): SelectOption => ({
                       value: c.id,
-                      label: `${c.name} ${c.lastName}`,
+                      label: formatCustomerLabel(`${c.name} ${c.lastName}`, c.sellerName),
                       sublabel: c.phone,
                     }))]}
                     value={formData.customerId}
