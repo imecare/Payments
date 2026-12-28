@@ -5,7 +5,7 @@ import { useCompanyContext } from '../features/company/hooks/useCompanyContext';
 import { Container, Nav, Button, Badge } from 'react-bootstrap';
 import { 
   FiHome, FiShoppingCart, FiDollarSign, FiUsers, 
-  FiUserCheck, FiSettings, FiLogOut, FiMenu, FiX, FiCreditCard, FiShoppingBag, FiBookmark
+  FiUserCheck, FiSettings, FiLogOut, FiMenu, FiX, FiCreditCard,   FiShoppingBag, FiBookmark, FiCalendar
 } from 'react-icons/fi';
 import JumperLogo from '../components/JumperLogo';
 import AppSwitchLink from '../auth/AppSwitchLink';
@@ -66,6 +66,7 @@ export default function SidebarLayout() {
       : []),
     ...(isSuperAdmin ? [{ to: '/sales', icon: <FiShoppingCart size={18} />, label: 'Ventas' }] : []),
     ...(isSuperAdmin ? [{ to: '/abonos', icon: <FiCreditCard size={18} />, label: 'Deudas' }] : []),
+        ...(isSuperAdmin ? [{ to: '/abonos-del-mes', icon: <FiCalendar size={18} />, label: 'Abonos del mes' }] : []),
     ...(isSuperAdmin
       ? [{ to: '/payments', icon: <FiDollarSign size={18} />, label: 'Registrar Abono' }]
       : []),

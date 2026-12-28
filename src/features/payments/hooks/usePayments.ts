@@ -12,6 +12,7 @@ export const paymentKeys = {
   all: ['payments'] as const,
   lists: () => [...paymentKeys.all, 'list'] as const,
   bySale: (saleId: number) => [...paymentKeys.all, 'sale', saleId] as const,
+  monthly: (year: number, month: number) => [...paymentKeys.all, 'monthly', year, month] as const,
 };
 
 // ============================================
@@ -24,6 +25,15 @@ export function useAllPayments() {
     queryKey: paymentKeys.lists(),
     queryFn: paymentsApi.getAll,
     staleTime: 2 * 60 * 1000,
+  });
+}
+
+/** Fetch the abonos of a month; always refetched so new abonos show up */
+export function useMonthlyPayments(year: number, month: number) {
+  return useQuery({
+    queryKey: paymentKeys.monthly(year, month),
+    queryFn: () => paymentsApi.getMonthly(year, month),
+    staleTime: 0,
   });
 }
 

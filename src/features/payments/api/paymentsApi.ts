@@ -20,6 +20,22 @@ export interface Payment {
   paymentTypeId: number;
 }
 
+export interface MonthlyPayment {
+  id: number;
+  saleId: number;
+  customerId: number;
+  customerName: string;
+  sellerName: string;
+  productDescription: string;
+  saleTotal: number;
+  amount: number;
+  paymentDate: string;
+  paymentMethod: PaymentMethod;
+  reference: string;
+  /** Current outstanding balance of the customer across all sales */
+  customerBalance: number;
+}
+
 export interface CreatePaymentDTO {
   saleId: number;
   amount: number;
@@ -61,6 +77,14 @@ export const paymentsApi = {
   /** Retrieve all payments */
   getAll: async (): Promise<Payment[]> => {
     const { data } = await apiClient.get<Payment[]>('/payment/PayPayments');
+    return data;
+  },
+
+  /** Retrieve the abonos of a month (month is 1–12), newest first */
+  getMonthly: async (year: number, month: number): Promise<MonthlyPayment[]> => {
+    const { data } = await apiClient.get<MonthlyPayment[]>('/payment/PayPayments/monthly', {
+      params: { year, month },
+    });
     return data;
   },
 

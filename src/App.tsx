@@ -18,6 +18,7 @@ const SellersPage = lazy(() => import('./pages/SellersPage'));
 const ClientsPage = lazy(() => import('./pages/ClientsPage'));
 const SalesPage = lazy(() => import('./pages/SalesPage'));
 const AbonosPage = lazy(() => import('./pages/AbonosPage'));
+const MonthlyPaymentsPage = lazy(() => import('./pages/MonthlyPaymentsPage'));
 const ExpensesPage = lazy(() => import('./pages/ExpensesPage'));
 const ReservationsPage = lazy(() => import('./pages/ReservationsPage'));
 const ConsultaPage = lazy(() => import('./pages/ConsultaPage'));
@@ -95,6 +96,14 @@ export default function App() {
                     element={
                       <RoleRoute allow={['super_admin']} fallbackTo="/forbidden">
                         <AbonosPage />
+                      </RoleRoute>
+                    }
+                  />
+                  <Route
+                    path="/abonos-del-mes"
+                    element={
+                      <RoleRoute allow={['super_admin']} fallbackTo="/forbidden">
+                        <MonthlyPaymentsPage />
                       </RoleRoute>
                     }
                   />
