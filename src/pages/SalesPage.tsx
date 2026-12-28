@@ -43,13 +43,17 @@ function SaleDetailModal({
   show, 
   onHide,
   onPayCommission,
-  isPayingCommission
+  isPayingCommission,
+  commissionError,
+  resetCommissionError
 }: { 
   sale: Sale | null; 
   show: boolean; 
   onHide: () => void;
-  onPayCommission: (paid: boolean, note?: string) => void;
+  onPayCommission: (paid: boolean, note?: string) => Promise<boolean>;
   isPayingCommission: boolean;
+  commissionError: unknown;
+  resetCommissionError: () => void;
 }) {
   const { data: payments = [], isLoading: loadingPayments } = usePaymentsBySale(sale?.id ?? 0);
   const [showCommissionModal, setShowCommissionModal] = useState(false);
@@ -57,15 +61,17 @@ function SaleDetailModal({
   const [commissionAction, setCommissionAction] = useState<'pay' | 'revert'>('pay');
 
   const handleOpenCommissionModal = (action: 'pay' | 'revert') => {
+    resetCommissionError();
     setCommissionAction(action);
     setCommissionNote('');
     setShowCommissionModal(true);
   };
 
-  const handleConfirmCommission = () => {
-    onPayCommission(commissionAction === 'pay', commissionNote || undefined);
-    setShowCommissionModal(false);
-    setCommissionNote('');
+  const handleConfirmCommission = async () => {
+    if (await onPayCommission(commissionAction === 'pay', commissionNote || undefined)) {
+      setShowCommissionModal(false);
+      setCommissionNote('');
+    }
   };
   
   if (!sale) return null;
@@ -204,6 +210,7 @@ function SaleDetailModal({
             </Modal.Title>
           </Modal.Header>
           <Modal.Body>
+            {!!commissionError && <ErrorAlert error={commissionError} title="Error al actualizar la comisión" />}
             <p>
               {commissionAction === 'pay' 
                 ? `¿Confirmas que se pagó la comisión de $${sale.commissionAmount.toLocaleString()} al vendedor?`
@@ -532,39 +539,39 @@ export default function SalesPage() {
   };
 
   const handlePayCommission = async (paid: boolean, note?: string) => {
-    if (!selectedSale) return;
+    if (!selectedSale) return false;
     
     try {
       await markCommissionPaidMutation.mutateAsync({ saleId: selectedSale.id, paid, note });
-    } catch (err) {
-      console.error('Error updating commission status:', err);
+      return true;
+    } catch {
+      return false;
     }
   };
 
   // Manejar pago de comisión desde la tabla
   const handleOpenPayCommissionModal = (sale: Sale) => {
+    markCommissionPaidMutation.reset();
     setSaleForCommission(sale);
     setCommissionNote('');
     setShowPayCommissionModal(true);
   };
 
-  const handleConfirmPayCommission = () => {
+  const handleConfirmPayCommission = async () => {
     if (!saleForCommission) return;
-    
-    const saleId = saleForCommission.id;
-    const note = commissionNote || undefined;
-    
-    // Cerrar modal inmediatamente para mejor UX
-    setShowPayCommissionModal(false);
-    setSaleForCommission(null);
-    setCommissionNote('');
-    
-    // Ejecutar la mutación (se refrescará la tabla automáticamente)
-    markCommissionPaidMutation.mutate({ 
-      saleId, 
-      paid: true, 
-      note 
-    });
+
+    try {
+      await markCommissionPaidMutation.mutateAsync({
+        saleId: saleForCommission.id,
+        paid: true,
+        note: commissionNote || undefined,
+      });
+      setShowPayCommissionModal(false);
+      setSaleForCommission(null);
+      setCommissionNote('');
+    } catch {
+      // El error se muestra en el modal sin perder la nota.
+    }
   };
 
   // Render
@@ -1170,6 +1177,8 @@ export default function SalesPage() {
         onHide={() => setShowDetailModal(false)}
         onPayCommission={handlePayCommission}
         isPayingCommission={markCommissionPaidMutation.isPending}
+        commissionError={markCommissionPaidMutation.error}
+        resetCommissionError={markCommissionPaidMutation.reset}
       />
 
       {/* Delete Confirm Modal */}
@@ -1194,6 +1203,9 @@ export default function SalesPage() {
           <Modal.Title>Pagar comisión al vendedor</Modal.Title>
         </Modal.Header>
         <Modal.Body>
+          {markCommissionPaidMutation.isError && (
+            <ErrorAlert error={markCommissionPaidMutation.error} title="Error al pagar comisión" />
+          )}
           {saleForCommission && (
             <>
               <p>
